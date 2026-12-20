@@ -337,9 +337,13 @@ section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] .stButton > b
   border-bottom: 1px solid rgba(245, 242, 233, .12);
 }
 .pr-sb-mark {
-  width: 34px; height: 34px; border-radius: 9px;
+  width: 36px; height: 36px; border-radius: 10px;
   display: grid; place-items: center;
-  background: #E9B947; flex: none;
+  background: #172B45;
+  border: 1.5px solid rgba(233, 185, 71, .45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  flex: none;
+  overflow: hidden;
 }
 .pr-sb-name {
   font-size: .96rem; font-weight: 800; letter-spacing: .09em;
@@ -878,13 +882,15 @@ details.pr-ep-exp > summary:hover { background: var(--pr-surface-2); }
 """
 
 _PAW_SVG = (
-    '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#101C2A" '
-    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    '<circle cx="11" cy="5" r="1.5" fill="#101C2A"/>'
-    '<circle cx="16.5" cy="7" r="1.4" fill="#101C2A"/>'
-    '<circle cx="6.5" cy="8.5" r="1.4" fill="#101C2A"/>'
-    '<circle cx="19" cy="12" r="1.3" fill="#101C2A"/>'
-    '<path d="M9 14c-1.8 1.2-2.5 3.6-1.2 4.8 1.1 1 2.8.4 4.2.4s3.1.6 4.2-.4c1.3-1.2.6-3.6-1.2-4.8-1.6-1-4.4-1-6 0z"/>'
+    '<svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">'
+    '<rect width="64" height="64" rx="14" fill="#172B45"/>'
+    '<ellipse cx="32" cy="42" rx="13.5" ry="10" fill="#E9B947"/>'
+    '<ellipse cx="25" cy="45" rx="7.5" ry="6.5" fill="#E9B947"/>'
+    '<ellipse cx="39" cy="45" rx="7.5" ry="6.5" fill="#E9B947"/>'
+    '<ellipse cx="18" cy="29" rx="5" ry="6.8" transform="rotate(-20 18 29)" fill="#E9B947"/>'
+    '<ellipse cx="27" cy="20" rx="5.2" ry="7.2" transform="rotate(-7 27 20)" fill="#E9B947"/>'
+    '<ellipse cx="37" cy="20" rx="5.2" ry="7.2" transform="rotate(7 37 20)" fill="#E9B947"/>'
+    '<ellipse cx="46" cy="29" rx="5" ry="6.8" transform="rotate(20 46 29)" fill="#E9B947"/>'
     '</svg>'
 )
 
