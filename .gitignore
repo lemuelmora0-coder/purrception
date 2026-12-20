@@ -1,0 +1,79 @@
+# Meowtion .gitignore
+#
+# This excludes secrets and tooling noise only. Everything needed to understand and build the
+# project IS tracked: source, Storage/Database rules, the Cloud Function, the dashboard, READMEs,
+# and app/dashboard/static/js/firebase-config.js (the apiKey there is a PUBLIC client identifier,
+# safe to commit; security is enforced by Auth + the rules, not by hiding it).
+#
+# NOTE: gitignore has no inline comments - a "#" only starts a comment at the start of a line.
+
+# ---- Secrets & credentials (NEVER commit) ----
+.env
+.env.local
+# firmware WiFi / device credentials
+secrets.h
+*.pem
+*.key
+*.p12
+# Firebase / GCP service-account keys (this project uses none)
+serviceAccount*.json
+*-service-account*.json
+# Streamlit deploy secrets (.streamlit/config.toml IS tracked)
+.streamlit/secrets.toml
+# .env.example files are intentionally NOT ignored - they document required config.
+
+# ---- Local data exports / database backups (contain private clip labels; NEVER commit) ----
+# These normally live outside the repo, but ignore them here too in case an export lands inside it.
+backups/
+rtdb-*.json
+*-backup.json
+clips-export*.json
+*.bak
+
+# ---- Firebase tooling / logs ----
+.firebase/
+.runtimeconfig.json
+*-debug.log
+firebase-debug.log
+firestore-debug.log
+database-debug.log
+
+# ---- Python (Cloud Function & Local Backend) ----
+__pycache__/
+*.pyc
+venv/
+.venv/
+.venv-train/
+.pytest_cache/
+app/firebase/local_storage/
+
+# ---- Node / web tooling ----
+node_modules/
+
+# ---- Firmware build artifacts ----
+# ESP-IDF + Zephyr build output, and generated sdkconfig (sdkconfig.defaults IS tracked)
+build/
+sdkconfig
+sdkconfig.old
+
+# ---- LaTeX (docs/technical) ----
+# Build output goes in docs/technical/build/ (already covered by build/ above), but ignore the
+# usual in-place aux clutter too in case anyone builds without -output-directory.
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# ---- OS noise ----
+.DS_Store
+Thumbs.db

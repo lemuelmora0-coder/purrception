@@ -1,0 +1,44 @@
+% titlepage.tex - branded cover page.
+% Uses the transparent circular logo (logo.png, rendered from docs/logo.svg) plus a typeset
+% wordmark, so the title sits cleanly on the page with no opaque banner rectangle.
+\begin{titlepage}
+  \centering
+  \vspace*{2.1cm}
+
+  \includegraphics[width=3.4cm]{logo.png}\par
+  \vspace{0.95cm}
+
+  {\fontsize{42}{46}\selectfont\bfseries\color{mwink}Meowtion}\par
+  \vspace{0.40cm}
+  {\large\color{mwlavd}\docsubtitle}\par
+  \vspace{0.55cm}
+  {\color{mwlav}\rule{0.42\textwidth}{1pt}}\par
+  \vspace{1.5cm}
+
+  {\large\color{mwink}\docauthor}\par
+  \vspace{0.25cm}
+  {\color{mwmut}\docversion\quad\textbullet\quad\docdate}\par
+  \vspace{1.7cm}
+
+  \begin{minipage}{0.82\textwidth}
+    \small\color{mwink}
+    \textbf{Abstract.}\enspace Cats are experts at hiding illness and pain. By the time something
+    looks obviously wrong it is often already advanced, because the first warning is rarely a
+    dramatic symptom; it's a shift in routine: eating a little less, drinking a little more,
+    grooming and moving less than before. No owner can watch for that continuously, and memory
+    makes a poor baseline. Meowtion turns the collar itself into that baseline. A lightweight,
+    battery-powered collar classifies activities on the device in real time with motion and audio
+    capture, using a confidence-gated cascade of two quantised neural networks. A motion model runs
+    continuously, and only when movement alone is ambiguous does a short audio model step in to
+    confirm. Raw audio never leaves the collar; only the result is relayed, over Bluetooth Low
+    Energy through a home base station, to a live dashboard that surfaces the habit changes that
+    matter for health. Critically, the activities are not fixed in firmware: owners define what to
+    recognise, and a cloud trainer delivers new models back to the collar over the air. The outcome
+    is a complete system, demonstrated end to end on real hardware, and a blueprint for private,
+    on-device health monitoring that is a programmable platform, not a single-purpose gadget.
+  \end{minipage}
+
+  \vfill
+  {\footnotesize\color{mwmut}\docrepo\quad\textbullet\quad\docdash}\par
+  \vspace{0.6cm}
+\end{titlepage}

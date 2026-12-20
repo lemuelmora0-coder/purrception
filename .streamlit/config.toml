@@ -1,0 +1,6 @@
+[server]
+enableStaticServing = true
+
+[theme]
+primaryColor = "#172B45"
+font = "sans serif"

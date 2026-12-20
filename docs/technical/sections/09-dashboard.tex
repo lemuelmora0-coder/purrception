@@ -1,0 +1,146 @@
+\section{Dashboard}
+\label{sec:dashboard}
+
+The owner-facing application is a dashboard built with Streamlit~\cite{streamlit} (a Python framework
+for data web apps), backed by a small set of static
+pages for the parts that need the Firebase web SDK directly (sign-in, account and device management,
+the developer/training console, and the privacy policy). It is hosted on Streamlit Community Cloud and
+deploys automatically from the repository's main branch.
+
+\subsection{Hybrid front end}
+
+Device registration needs the browser's Web Serial API, which cannot run in Streamlit's Python or its
+sandboxed component iframes, and authentication is easiest with the Firebase web SDK in the browser.
+The data views and charts, by contrast, are easiest in Streamlit's Python. Meowtion therefore serves
+both halves from the same origin so they share a login: the static sign-in page writes the Firebase ID
+token into a same-origin cookie, and the Python dashboard reads that cookie to identify the owner.
+
+\begin{table}[ht]
+  \centering
+  \caption{Dashboard surfaces.}
+  \label{tab:dash}
+  \begin{tabularx}{\textwidth}{@{}llX@{}}
+    \toprule
+    \textbf{Surface} & \textbf{Tech} & \textbf{Role} \\
+    \midrule
+    \texttt{app.py}       & Streamlit/Python & Live cat state, activity history, health analytics \\
+    \texttt{account.html} & JavaScript       & Sign-in, account management, device pairing over Web Serial \\
+    \texttt{dev.html}     & JavaScript       & Developer/training console: capture, label, train, mode \\
+    \texttt{privacy.html} & JavaScript       & Privacy policy \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Navigation}
+
+The product is built around a single hub, the static front door. From it the owner signs in to the
+dashboard, opens the developer console (if their account is enabled for it), or enters the read-only
+demo; logging out returns there. \Cref{fig:pageflow} shows the navigation. A shared visual style, a
+white canvas with lavender accents and collapsible cards, runs across every surface.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[node distance=7mm and 24mm]
+    \node[mwterm] (front) {Front door\\\footnotesize account.html};
+    \node[mwnode, right=of front, yshift=13mm] (dash) {Dashboard\\\footnotesize app.py};
+    \node[mwnode, right=of front] (dev) {Dev console\\\footnotesize dev.html};
+    \node[mwnode, right=of front, yshift=-13mm] (demo) {Read-only demo};
+    \draw[mwbiedge] (front) -- node[above,font=\scriptsize,text=mwmut]{sign in / log out} (dash);
+    \draw[mwedge] (front) -- node[above,font=\scriptsize,text=mwmut]{dev account} (dev);
+    \draw[mwedge] (front) -- node[below,font=\scriptsize,text=mwmut]{view demo} (demo);
+  \end{tikzpicture}%
+  }
+  \caption{Dashboard page flow. The static front door is the hub for sign-in, the developer console,
+           and the read-only demo.}
+  \label{fig:pageflow}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.64\textwidth]{ui-dashboard.png}
+  \caption{The dashboard (read-only demo): the collar switcher, the live current-state card, and the
+           Health watch flagging a warm-weather rise in drinking.}
+  \label{fig:ui-dash}
+\end{figure}
+
+\subsection{Login and session}
+
+The owner logs in once on the front door with Firebase Auth, which writes the ID token into a
+same-origin cookie (\texttt{mtoken}). \texttt{app.py} reads that cookie client-side with the
+\texttt{extra-streamlit-components} cookie manager rather than the server-side cookie API, because
+Streamlit Community Cloud does not expose browser cookies to the server. Logged-out visitors get a
+sign-in gate and never see the dashboard. Logging out navigates to the front door, signs out of
+Firebase, and clears the cookie. No token is ever placed in a URL. A separate flag cookie marks the
+public read-only demo.
+
+\subsection{Code structure}
+
+\texttt{app.py} is a thin entry point that wires the pieces in order (theme, sign-in, live cards,
+analytics). Everything else is split into a \texttt{meowtion\_dash} package so the analytics view can
+be edited without touching login or data-formatting code: \texttt{theme} (page config and brand
+header), \texttt{auth} (cookie/JWT to \texttt{(uid, token, is\_demo)}), \texttt{firebase} (cached
+RTDB reads), \texttt{data} (the clean activity DataFrame and filter helpers), \texttt{charts}
+(branded Altair charts), \texttt{live} (the live current-state cards), and \texttt{weather}. The
+editable analytics live in \texttt{dashboard\_view.py}, which receives a ready, one-row-per-event
+pandas DataFrame and never sees a cookie or raw Firebase JSON.
+
+\subsection{Live view versus history}
+
+The two reads have very different needs and are split accordingly. The live current-state card
+refreshes every few seconds but needs only each cat's \texttt{current} record and its most recent
+events, so it issues a small per-cat read. The full activity history (potentially months of events) is
+fetched on a longer cache interval and reused across refreshes. This keeps the fast-refreshing live
+card from re-downloading the whole history on every tick, holding the page light and backend bandwidth
+low.
+
+\subsection{Health analytics}
+
+The analytics view is built around health, not just a live read-out. A \emph{health watch} compares
+each key habit (eating, drinking, grooming, resting) over recent days against the cat's own longer-run
+baseline, and flags a sustained change with a plain-language, vet-oriented note rather than a
+diagnosis. Two design choices keep it honest. It compares whole days only, since events are logged
+when an action ends and the current day is always partial. And it pairs a flagged change with local
+weather context, so a warm-spell rise in drinking is presented with its likely cause rather than as an
+alarm. Below the health watch, a calendar date picker selects a single day or a date range; the view
+auto-derives the granularity (a single day, or multiple days) from the chosen span. It then shows a
+\emph{time per activity} bar chart (total minutes per behaviour over the selected window) above a
+rows-of-days timeline, in which each event is a coloured bar drawn at the time of day it occurred
+(y-axis: calendar day; x-axis: time of day). The timeline supports horizontal zoom (scroll or drag)
+with a reset-view control, and its x-axis spans the data's actual time range rather than a fixed
+24~hours. Colours are assigned from a colourblind-safe palette and shared between the activity filter
+buttons (outline when off, filled when on) and both charts, and everything is rendered on a
+transparent background so it sits on the page's brand canvas.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.64\textwidth]{ui-history.png}
+  \caption{The history view (read-only demo): the calendar date picker, the per-activity time totals,
+           and the zoomable rows-of-days activity timeline, with weather context.}
+  \label{fig:ui-history}
+\end{figure}
+
+\subsection{Developer console}
+
+\texttt{dev.html} is visible only to developer accounts and is the data-collection and training
+control panel: live per-station capture status (signal, recording state, collar battery); the
+Training/Production mode switch; the editable list of actions to recognise; the labelled-clip review
+with waveform trimming; dataset statistics and a motion-variety measure to gauge whether a class has
+enough varied examples; and the button that triggers cloud training. It also offers a full-screen,
+phone-style capture view with large action buttons for live labelling at the bowl.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.52\textwidth]{ui-devconsole.png}
+  \caption{The developer console (read-only demo): the capture, mode, actions, clip-review, and
+           cloud-training sections (cards collapsed by default).}
+  \label{fig:ui-dev}
+\end{figure}
+
+\subsection{Read-only demo}
+
+A public demo lets anyone explore a populated product without an account. It reads the designated demo
+owner's data, which the security rules make world-readable, but every write control and function
+trigger is disabled and the dev console is available only in a read-only variant. The demo is read-only
+because the backend rules enforce it, not because the interface hides the controls
+(\cref{sec:security-privacy}).

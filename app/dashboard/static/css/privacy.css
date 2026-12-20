@@ -1,0 +1,21 @@
+/*
+ * privacy.css - Purrception Privacy Policy page (clean editorial).
+ */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  max-width: 720px;
+  margin: 2.5rem auto;
+  padding: 0 1.25rem;
+  line-height: 1.65;
+  color: #562C2C;
+  background: #F6EFE2;
+}
+
+h1 { margin-bottom: .25rem; font-weight: 800; letter-spacing: -.02em; color: #381A1A; }
+h2 { margin-top: 1.75rem; font-weight: 800; color: #127475; }
+a { color: #0E9594; font-weight: 600; }
+.muted { color: #7C5B58; }
+.note { background: #FFFDFA; border-radius: 14px; padding: 1rem 1.2rem; font-size: .9rem; box-shadow: 0 4px 16px rgba(86, 44, 44, .07); }
+code { background: rgba(86, 44, 44, .08); padding: .1rem .35rem; border-radius: 5px; color: #381A1A; }
