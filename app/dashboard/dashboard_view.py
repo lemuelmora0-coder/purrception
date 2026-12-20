@@ -11,6 +11,7 @@ import pandas as pd
 import streamlit as st
 import meowtion_dash as mw
 
+_PHT = datetime.timezone(datetime.timedelta(hours=8))
 _REST_SET = {"Resting", "Rest", "Sleeping", "Sleep"}
 
 
@@ -59,7 +60,7 @@ def _rri_interpretation(rri):
 def _research_report_html(df, rri, signals, weather_line=""):
     """Generate a clean, self-contained printable HTML (Save-as-PDF) research report."""
     cat_name = html.escape(str(df["cat"].iloc[0])) if not df.empty else "Subject"
-    gen_date = datetime.datetime.now().strftime("%B %d, %Y %I:%M %p")
+    gen_date = datetime.datetime.now(_PHT).strftime("%B %d, %Y %I:%M %p PHT")
     total_min = float(df["event_duration"].sum()) if not df.empty else 0.0
     active_min = float(df[~df["activity"].isin(_REST_SET)]["event_duration"].sum()) if not df.empty else 0.0
     n_days = int(df["event_date"].nunique()) if not df.empty else 0
@@ -727,7 +728,7 @@ def render_history(df, data=None, only_cat=None):
 
     # Expandable Chronological Episode Log
     st.markdown('<div class="pr-kicker" style="margin:1rem 0 .45rem;">Chronological episode log (click any entry to expand)</div>', unsafe_allow_html=True)
-    today_iso = datetime.date.today().isoformat()
+    today_iso = datetime.datetime.now(_PHT).date().isoformat()
 
     if records:
         by_day = {}

@@ -25,7 +25,7 @@ def weather_dataframe(data):
             if not isinstance(w, dict):
                 continue
             try:
-                day = datetime.datetime.fromtimestamp(int(ts) / 1000).strftime("%Y-%m-%d")
+                day = datetime.datetime.fromtimestamp(int(ts) / 1000, tz=datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
             except (ValueError, TypeError, OverflowError):
                 continue
             rows.append({"event_date": day, "tempC": w.get("tempC"),

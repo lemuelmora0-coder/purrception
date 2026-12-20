@@ -37,9 +37,12 @@ def canonical_activity(name):
     return ACTIVITY_DISPLAY.get(s.lower(), s.capitalize())
 
 
+PHT = datetime.timezone(datetime.timedelta(hours=8))  # Philippine Standard Time (UTC+8)
+
+
 def fmt_time(ms):
-    """Epoch milliseconds -> 'dd Mon · HH:MM'."""
-    return datetime.datetime.fromtimestamp(ms / 1000).strftime("%d %b · %H:%M")
+    """Epoch milliseconds -> 'dd Mon · HH:MM' (Philippine Standard Time)."""
+    return datetime.datetime.fromtimestamp(ms / 1000, tz=PHT).strftime("%d %b · %H:%M")
 
 
 def fmt_dur(s):
@@ -109,7 +112,7 @@ def episode_records(data, labels, only_cat=None):
             if not isinstance(start_ms, (int, float)):
                 continue
             dur_sec = max(0, int(round(ev.get("durationSec") or 0)))
-            start_dt = datetime.datetime.fromtimestamp(start_ms / 1000)
+            start_dt = datetime.datetime.fromtimestamp(start_ms / 1000, tz=PHT)
             end_dt = start_dt + datetime.timedelta(seconds=dur_sec)
             ecls = ev.get("cls")
             ver = ev.get("ver")
@@ -158,7 +161,7 @@ def activity_dataframe(data, labels):
             start = ev.get("start")
             if not isinstance(start, (int, float)):
                 continue
-            when = datetime.datetime.fromtimestamp(start / 1000)
+            when = datetime.datetime.fromtimestamp(start / 1000, tz=PHT)
             ecls = ev.get("cls")
             if ev.get("ver") == 2 and isinstance(ecls, int) and 0 <= ecls < len(labels):
                 activity = labels[ecls]                # real on-device class -> action name

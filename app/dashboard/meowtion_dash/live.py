@@ -26,10 +26,13 @@ def _fmt_ago(ts_ms, now_ms):
     return f"{sec // 86400}d ago"
 
 
+PHT = datetime.timezone(datetime.timedelta(hours=8))  # Philippine Standard Time (UTC+8)
+
+
 def _fmt_sync_time(ts_ms, online):
     if not isinstance(ts_ms, (int, float)) or ts_ms <= 0:
         return "—"
-    dt = datetime.datetime.fromtimestamp(ts_ms / 1000)
+    dt = datetime.datetime.fromtimestamp(ts_ms / 1000, tz=PHT)
     clock = dt.strftime("%I:%M %p").lstrip("0")
     return clock if online else f"{dt.strftime('%b %d')} · {clock}"
 
@@ -200,7 +203,7 @@ def live_view(uid, token, only_cat=None, part="all", every=10):
                             name = canonical_activity(labels[ecls])
                         else:
                             name = canonical_activity(e.get("type", "Unknown"))
-                        dt = datetime.datetime.fromtimestamp(e.get("start", 0) / 1000)
+                        dt = datetime.datetime.fromtimestamp(e.get("start", 0) / 1000, tz=PHT)
                         t_str = dt.strftime("%I:%M %p").lstrip("0")
                         dur_str = fmt_dur(e.get("durationSec", 0))
                         dot_col = _dot_color(name)

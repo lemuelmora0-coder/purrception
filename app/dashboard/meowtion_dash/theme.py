@@ -251,6 +251,16 @@ section[data-testid="stSidebar"] {
   border-right: 1px solid var(--pr-sidebar-border) !important;
   transition: width .18s ease, min-width .18s ease, max-width .18s ease !important;
 }
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+  height: .5rem !important;
+  min-height: .5rem !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+  padding-top: .35rem !important;
+  padding-bottom: .75rem !important;
+}
 section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
   color: #CBD5E1 !important;
 }
