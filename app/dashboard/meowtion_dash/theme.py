@@ -912,12 +912,18 @@ details.pr-ep-exp > summary:hover { background: var(--pr-surface-2); }
   box-shadow: var(--pr-shadow);
   text-align: center;
 }
-.pr-team-photo {
-  width: 112px; height: 112px; border-radius: 50%;
-  object-fit: cover; object-position: top center;
+.pr-team-avatar {
+  width: 118px; height: 118px; border-radius: 50%;
+  overflow: hidden;
   border: 3px solid #E9B947;
-  background: #FFFFFF;
-  margin-bottom: .85rem;
+  background: #F4F6F8;
+  margin: 0 auto .85rem;
+}
+.pr-team-photo {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
 }
 .pr-team-name { font-size: 1.05rem; font-weight: 800; color: var(--pr-ink-hi); }
 .pr-team-role { font-size: .8rem; font-weight: 600; color: var(--pr-muted); margin-top: .2rem; }
