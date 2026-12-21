@@ -36,6 +36,14 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/usb/usb_device.h>
 #include <zephyr/drivers/uart.h>
+#include <hal/nrf_power.h>
+
+#define COLLAR_STATE_CHARGING 0xFD
+
+static bool is_usb_charging(void)
+{
+    return (NRF_POWER->USBREGSTATUS & POWER_USBREGSTATUS_VBUSDETECT_Msk) != 0;
+}
 
 #include "ble.h"
 #include "audio.h"
@@ -123,7 +131,7 @@ static void enter_low_power_rest(void)
     const int64_t t0 = k_uptime_get();
     int64_t last_beacon = t0;
     while (1) {
-        if (ble_is_connected() || ble_streaming_enabled()) break;   /* let the main loop service it */
+        if (ble_is_connected() || ble_streaming_enabled() || is_usb_charging()) break;
         if (imu_motion_mg() >= ACT_WAKE_MG) break;                  /* motion , wake */
         int64_t now = k_uptime_get();
         if (now - last_beacon >= 12000) {       /* refresh < the station's 30 s stale window */
@@ -183,7 +191,17 @@ int main(void)
          * stream): run real on-device classification on a rolling IMU window and emit the version=2
          * packet. Otherwise fall back to the SIMULATED state machine (version=1). During a capture
          * stream we do neither , streaming.c owns the IMU + mic to build training clips. */
-        if (production_active()) {
+        if (is_usb_charging() && !ble_streaming_enabled()) {
+            /* Collar is plugged into USB for charging: pause IMU classification and report
+             * 0xFD (Charging) so the station shows live charging status without logging
+             * false Resting episodes (other cats on the same station remain unaffected). */
+            production_yield();
+            uint8_t *mfg = ble_mfg_data();
+            mfg[2] = 2;
+            mfg[3] = COLLAR_STATE_CHARGING;
+            mfg[4] = 0;
+            mfg[7] = read_battery();
+        } else if (production_active()) {
             production_update_telemetry();
             /* Cascade tier 0: if the cat has been still past the hold-off, drop to low-power rest
              * until motion returns. This is the main battery lever , no 104 Hz sampling, no

@@ -116,6 +116,8 @@ def episode_records(data, labels, only_cat=None):
             end_dt = start_dt + datetime.timedelta(seconds=dur_sec)
             ecls = ev.get("cls")
             ver = ev.get("ver")
+            if (ver == 2 and ecls == 0xFD) or str(ev.get("type", "")).lower() == "charging":
+                continue
             if ver == 2 and ecls == 0xFE:
                 activity = "Resting"
                 conf_str = "Low-power gate"
@@ -163,6 +165,8 @@ def activity_dataframe(data, labels):
                 continue
             when = datetime.datetime.fromtimestamp(start / 1000, tz=PHT)
             ecls = ev.get("cls")
+            if (ev.get("ver") == 2 and ecls == 0xFD) or str(ev.get("type", "")).lower() == "charging":
+                continue
             if ev.get("ver") == 2 and isinstance(ecls, int) and 0 <= ecls < len(labels):
                 activity = labels[ecls]                # real on-device class -> action name
             else:

@@ -67,6 +67,8 @@ def live_status_summary(data, only_cat=None):
     is_sim = bool(rec.get("simulated"))
     fresh = isinstance(ts, (int, float)) and (now_ms - ts) < 35000
     if is_sim or fresh:
+        if (cur.get("ver") == 2 and cur.get("cls") == 0xFD) or str(cur.get("state", "")).lower() == "charging":
+            return "Charging · Logging Paused", True
         return "Connected · Live", True
     ago = _fmt_ago(ts, now_ms)
     return (f"Offline · {ago}", False) if ago else ("Offline", False)
@@ -135,7 +137,18 @@ def live_view(uid, token, only_cat=None, part="all", every=10):
                     else "Last recorded classification · Collar offline"
                 )
 
-                if real and cur.get("cls") == 0xFE:
+                is_charging = online and (
+                    (real and cur.get("cls") == 0xFD) or str(cur.get("state", "")).lower() == "charging"
+                )
+                if is_charging:
+                    conn_label = "Charging · Paused"
+                    conn_cls = "pr-status-warn"
+                    sub_txt = "USB power detected · Activity logging automatically paused"
+                    behav = "Charging"
+                    conf_label = "Battery level (excluded from behavioral baseline)"
+                    conf_pct = max(0, min(100, int(batt))) if isinstance(batt, (int, float)) else 0
+                    conf_text = f"{conf_pct}%" if isinstance(batt, (int, float)) else "Charging"
+                elif real and cur.get("cls") == 0xFE:
                     behav = "Resting"
                     conf_label = "Low-power activity gate" if online else "Last recorded confidence (low-power gate)"
                     conf_pct = 100

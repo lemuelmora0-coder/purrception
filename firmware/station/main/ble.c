@@ -45,13 +45,15 @@ static const char *STATES[] = { "sleep", "rest", "active", "walk", "play", "groo
 
 /* The collar sets this state/class byte while in low-power rest (cascade tier 0). It is distinct
  * from a model class index (0..N-1) and from 0xFF=UNKNOWN, so a rest span becomes its own episode. */
-#define COLLAR_STATE_REST 0xFE
+#define COLLAR_STATE_CHARGING 0xFD
+#define COLLAR_STATE_REST     0xFE
 
-/* Human label for a state/class byte: low-power rest, unknown, else the behaviour name. */
+/* Human label for a state/class byte: charging, low-power rest, unknown, else the behaviour name. */
 static const char *state_name(uint8_t s)
 {
-    if (s == COLLAR_STATE_REST) return "rest";
-    if (s == 0xFF)              return "unknown";
+    if (s == COLLAR_STATE_CHARGING) return "charging";
+    if (s == COLLAR_STATE_REST)     return "rest";
+    if (s == 0xFF)                  return "unknown";
     /* In range 0..5 it's a known behaviour; anything else (unexpected class byte) is shown as
      * unknown rather than wrapped into a plausible-but-wrong label. */
     return (s < 6) ? STATES[s] : "unknown";
@@ -404,7 +406,7 @@ void ble_relay(void)
              * the cat is being deliberately recorded doing labelled actions, so those windows must
              * not land in the live activity history. We still advance the episode markers below, so
              * no stale catch-up episode is posted once training ends. */
-            if (!g_capture_on && !g_force_capture) {
+            if (!g_capture_on && !g_force_capture && snap.cur_state != COLLAR_STATE_CHARGING) {
                 int dur = (int)((now - snap.state_start) / 1000);
                 /* Carry ver+cls so the dashboard can label a production episode with the model's class
                  * name (via cls) instead of the simulated state name; `type` is kept for the v1 path. */
