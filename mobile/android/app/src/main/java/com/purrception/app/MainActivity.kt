@@ -248,11 +248,18 @@ class MainActivity : AppCompatActivity() {
         activeGatt = device.connectGatt(this, false, object : BluetoothGattCallback() {
             override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
-                    runOnUiThread { bleStatusText.text = "Connected! Discovering provisioning service..." }
-                    gatt.discoverServices()
+                    runOnUiThread { bleStatusText.text = "Connected! Negotiating BLE packet size..." }
+                    if (!gatt.requestMtu(256)) {
+                        gatt.discoverServices()
+                    }
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                     gatt.close()
                 }
+            }
+
+            override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) {
+                runOnUiThread { bleStatusText.text = "Discovering provisioning service (MTU $mtu)..." }
+                gatt.discoverServices()
             }
 
             override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
@@ -286,7 +293,11 @@ class MainActivity : AppCompatActivity() {
                     btnSendWifi.isEnabled = true
                     if (status == BluetoothGatt.GATT_SUCCESS) {
                         bleStatusText.text = "Wi-Fi credentials sent wirelessly! Your station is rebooting onto '$ssid'."
-                        Toast.makeText(this@MainActivity, "Station updated wirelessly!", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this@MainActivity, "Station updated wirelessly! Opening Monitor...", Toast.LENGTH_LONG).show()
+                        handler.postDelayed({
+                            findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.nav_dashboard
+                            webView.reload()
+                        }, 2000)
                     } else {
                         bleStatusText.text = "BLE write failed (code $status). Move closer and try again."
                     }
