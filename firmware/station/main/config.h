@@ -17,8 +17,8 @@
  * (100% free, no Firebase Blaze plan needed). Update IP if your PC's Wi-Fi IP changes. */
 #define UPLOAD_CLIP_URL "http://192.168.1.29:8080/upload_clip"
 
-#define DEFAULT_LAT 50.8     /* fallback if the browser didn't pass a location */
-#define DEFAULT_LON -0.1
+#define DEFAULT_LAT 14.8292  /* Olongapo City, Zambales, Philippines */
+#define DEFAULT_LON 120.2828
 
 /* Provisioned identity (defined in config.c). */
 extern char   g_ssid[64], g_pass[64], g_owner[64], g_token[96], g_name[64];

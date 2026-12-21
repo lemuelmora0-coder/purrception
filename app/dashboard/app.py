@@ -244,7 +244,43 @@ elif active_tab == "Cat Profiles":
                 '</div>'
             )
         st.markdown("".join(cards), unsafe_allow_html=True)
-        st.markdown('<a href="app/static/account.html" target="_self" class="pr-link-btn-pri">Add or Rename Cat Profiles</a>', unsafe_allow_html=True)
+
+        # Inline Rename Cat Profile form
+        cat_recs = list(mw.iter_cats(data or {}))
+        if cat_recs and not is_demo:
+            with st.container(border=True):
+                st.markdown(
+                    '<div class="pr-chart-title">Rename cat profile</div>'
+                    '<div class="pr-chart-desc">Update the display name shown across Overview, Release-Readiness, Analytics, and Research Reports.</div>',
+                    unsafe_allow_html=True,
+                )
+                rc1, rc2, rc3 = st.columns([1.2, 1.8, 0.9], vertical_alignment="bottom")
+                with rc1:
+                    target_idx = st.selectbox(
+                        "Cat to rename",
+                        range(len(cat_recs)),
+                        format_func=lambda i: cat_recs[i]["name"],
+                        key="pr_rename_pick",
+                    )
+                target_rec = cat_recs[target_idx]
+                with rc2:
+                    new_cat_name = st.text_input(
+                        "New name",
+                        value=target_rec["name"],
+                        max_chars=32,
+                        key=f"pr_rename_input_{target_rec['id']}",
+                    )
+                with rc3:
+                    if st.button("Save Name", type="primary", key="pr_rename_save", use_container_width=True):
+                        ok, rmsg = mw.rename_cat(uid, token, target_rec["id"], target_rec["path"], new_cat_name)
+                        if ok:
+                            st.session_state["pr_cat"] = new_cat_name.strip()
+                            st.success(rmsg)
+                            st.rerun()
+                        else:
+                            st.error(rmsg)
+
+        st.markdown('<a href="app/static/account.html" target="_self" class="pr-link-btn-pri">Manage Devices &amp; Pairing</a>', unsafe_allow_html=True)
 
 elif active_tab == "Devices & Pairing":
     st.markdown(

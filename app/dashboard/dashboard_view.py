@@ -187,9 +187,9 @@ def render_overview(df, data=None):
         wx_txt = html.escape(weather_line) if weather_line else "Station ambient weather readings will sync automatically when connected."
         st.markdown(
             '<div class="pr-card" style="height:100%;">'
-            '<div class="pr-kicker">Environmental context</div>'
+            '<div class="pr-kicker">Environmental context · Olongapo City, PH</div>'
             f'<div style="font-size:.9rem;font-weight:700;color:var(--pr-ink-hi);margin:.4rem 0 .35rem;">{wx_txt}</div>'
-            '<div class="pr-sec-desc">Ambient temperature and rainfall help interpret natural changes in activity and rest.</div>'
+            '<div class="pr-sec-desc">Ambient temperature and rainfall in Olongapo City help interpret natural changes in activity and rest.</div>'
             '</div>',
             unsafe_allow_html=True,
         )

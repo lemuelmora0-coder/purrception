@@ -27,7 +27,7 @@ from .theme import (
     render_nav_header, render_sidebar_nav, inject_theme_css, NAV_ITEMS,
 )
 from .auth import require_session, session_email
-from .firebase import fetch
+from .firebase import fetch, rename_cat
 from .data import (
     activity_dataframe, episode_records, model_labels, list_cats, iter_cats, EVENT_ICON, fmt_time, fmt_dur,
     canonical_activity,
@@ -43,7 +43,7 @@ from .live import live_view, live_status_summary
 __all__ = [
     "configure_page", "brand_header", "is_dark", "render_theme_switcher", "render_nav_header",
     "render_sidebar_nav", "inject_theme_css", "NAV_ITEMS",
-    "require_session", "session_email", "fetch", "live_view", "live_status_summary",
+    "require_session", "session_email", "fetch", "rename_cat", "live_view", "live_status_summary",
     "activity_dataframe", "episode_records", "model_labels", "list_cats", "iter_cats", "EVENT_ICON", "fmt_time", "fmt_dur",
     "canonical_activity",
     "filter_by_activity", "filter_by_weekday", "filter_by_date_range", "last_n_days",

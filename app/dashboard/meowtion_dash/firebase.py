@@ -59,3 +59,26 @@ def fetch_live(uid, token, cats):
         out[cat_id] = {"current": cur.json() if cur.ok else None,
                        "events": (ev.json() if ev.ok else None) or {}}
     return out
+
+
+def rename_cat(uid, token, cat_id, cat_path, new_name):
+    """Rename a cat/collar in Firebase RTDB (updates both device registry and station cat node)."""
+    clean = str(new_name or "").strip()
+    if not clean:
+        return False, "Name cannot be empty."
+    if not token:
+        return False, "Read-only demo accounts cannot rename profiles."
+    base = _db_url()
+    payload = {"name": clean}
+    ok_any = False
+    for rel in {f"devices/{cat_id}", cat_path}:
+        if not rel:
+            continue
+        r = requests.patch(f"{base}/users/{uid}/{rel}.json", params=_auth(token), json=payload, timeout=10)
+        if r.ok:
+            ok_any = True
+    if ok_any:
+        fetch.clear()
+        fetch_live.clear()
+        return True, f"Renamed to {clean}."
+    return False, "Could not update name in Firebase."

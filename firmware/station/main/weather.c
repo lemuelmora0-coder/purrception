@@ -29,10 +29,11 @@ static const char *condition_for(int code, double precip)
 void poll_weather(void)
 {
     char url[320];
+    /* Always track Olongapo City, Philippines (14.8292 N, 120.2828 E) for consistent NSQ weather context. */
     snprintf(url, sizeof url,
              "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
              "&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
-             g_lat, g_lon);
+             (double)DEFAULT_LAT, (double)DEFAULT_LON);
     static char resp[1024];
     if (http_do(HTTP_METHOD_GET, url, NULL, resp, sizeof resp) != 200) { ESP_LOGE(TAG, "open-meteo failed"); return; }
     cJSON *j = cJSON_Parse(resp);
