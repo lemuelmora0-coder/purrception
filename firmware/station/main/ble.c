@@ -406,7 +406,9 @@ void ble_relay(void)
              * the cat is being deliberately recorded doing labelled actions, so those windows must
              * not land in the live activity history. We still advance the episode markers below, so
              * no stale catch-up episode is posted once training ends. */
-            if (!g_capture_on && !g_force_capture && snap.cur_state != COLLAR_STATE_CHARGING) {
+            /* Suppress activity events only when actively in Training/capture mode (never in Production). */
+            bool capturing_mode = !g_production && (g_capture_on || g_force_capture);
+            if (!capturing_mode && snap.cur_state != COLLAR_STATE_CHARGING) {
                 int dur = (int)((now - snap.state_start) / 1000);
                 /* Carry ver+cls so the dashboard can label a production episode with the model's class
                  * name (via cls) instead of the simulated state name; `type` is kept for the v1 path. */

@@ -327,11 +327,11 @@ def render_activity(df, data=None):
         )
         if not wdf.empty and n_days >= 2:
             day_act = sub[~sub["activity"].isin(_REST_SET)].groupby("event_date", as_index=False)["event_duration"].sum()
-            w_day = wdf.groupby("event_date", as_index=False).agg(avg_temp=("tempC", "mean"), rain=("raining", "any"))
+            w_day = wdf[["event_date", "tempC", "rainy"]].copy()
             merged = pd.merge(day_act, w_day, on="event_date", how="inner")
             if len(merged) >= 2:
                 st.dataframe(
-                    merged.rename(columns={"event_date": "Date", "event_duration": "Active min", "avg_temp": "Avg Temp (°C)", "rain": "Rain"}),
+                    merged.rename(columns={"event_date": "Date", "event_duration": "Active min", "tempC": "Avg Temp (°C)", "rainy": "Rain"}),
                     use_container_width=True,
                     hide_index=True,
                 )
