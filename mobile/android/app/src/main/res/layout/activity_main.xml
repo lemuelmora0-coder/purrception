@@ -236,7 +236,7 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- TAB 3: NSQ 2027 Project Overview -->
+        <!-- TAB 3: NSQ 2027 Team & Project -->
         <ScrollView
             android:id="@+id/tabAbout"
             android:layout_width="match_parent"
@@ -253,7 +253,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardBackgroundColor="@color/pr_navy"
-                    app:cardCornerRadius="16dp">
+                    app:cardCornerRadius="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -264,7 +264,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="NATIONAL SCIENCE QUEST 2027"
+                            android:text="NATIONAL SCIENCE QUEST 2027 · BAGUIO"
                             android:textColor="@color/pr_marigold"
                             android:textSize="11sp"
                             android:textStyle="bold"
@@ -286,13 +286,34 @@
                             android:text="ESP32-Based Edge-AI IMU and Sound Bio-Logging for Leopard Cat (Prionailurus javanensis) Release-Readiness"
                             android:textColor="#CBD5E1"
                             android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Columban College, Inc. · Robotics &amp; Intelligent Machines"
+                            android:textColor="@color/pr_marigold"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="RESEARCH PROPONENTS"
+                    android:textColor="@color/pr_muted"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.1" />
+
+                <!-- Member 1: Lemuel Mora -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="10dp"
                     app:cardBackgroundColor="@color/pr_white"
                     app:cardCornerRadius="16dp"
                     app:strokeColor="@color/pr_border"
@@ -301,32 +322,56 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="SYSTEM ARCHITECTURE"
-                            android:textColor="@color/pr_muted"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
+                            app:cardCornerRadius="34dp"
+                            app:strokeColor="@color/pr_marigold"
+                            app:strokeWidth="2dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/member_lemuel"
+                                android:contentDescription="Lemuel Mora" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="• Collar: Seeed XIAO nRF52840 Sense (Zephyr RTOS, 6-axis IMU + PDM Mic, int8 TensorFlow Lite Micro cascade, USB Charging auto-pause)\n• Base Station: Seeed XIAO ESP32-S3 (BLE-to-Wi-Fi gateway + wireless BLE provisioning + Open-Meteo ambient weather)\n• Assessment: Release-Readiness Index (35% Crepuscular Alignment, 30% Behavioral Diversity, 35% Routine Stability)"
-                            android:textColor="@color/pr_navy"
-                            android:textSize="13sp"
-                            android:lineSpacingExtra="4dp" />
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Lemuel Mora"
+                                android:textColor="@color/pr_navy"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Researcher · Proponent"
+                                android:textColor="@color/pr_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Member 2: Jumarc Aeron Raguine -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="10dp"
                     app:cardBackgroundColor="@color/pr_white"
                     app:cardCornerRadius="16dp"
                     app:strokeColor="@color/pr_border"
@@ -335,25 +380,106 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="PROPONENTS · COLUMBAN COLLEGE, INC."
-                            android:textColor="@color/pr_muted"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
+                            app:cardCornerRadius="34dp"
+                            app:strokeColor="@color/pr_marigold"
+                            app:strokeWidth="2dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/member_jumarc"
+                                android:contentDescription="Jumarc Aeron Raguine" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Lemuel Mora\nJumarc Aeron Raguine\nAlliyah Reighne Garcia\n\nRobotics and Intelligent Machines Category"
-                            android:textColor="@color/pr_navy"
-                            android:textSize="14sp"
-                            android:lineSpacingExtra="3dp" />
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Jumarc Aeron Raguine"
+                                android:textColor="@color/pr_navy"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Researcher · Proponent"
+                                android:textColor="@color/pr_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Member 3: Alliyah Reighne Garcia -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="@color/pr_white"
+                    app:cardCornerRadius="16dp"
+                    app:strokeColor="@color/pr_border"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
+                            app:cardCornerRadius="34dp"
+                            app:strokeColor="@color/pr_marigold"
+                            app:strokeWidth="2dp">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/member_alliyah"
+                                android:contentDescription="Alliyah Reighne Garcia" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="14dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Alliyah Reighne Garcia"
+                                android:textColor="@color/pr_navy"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Researcher · Proponent"
+                                android:textColor="@color/pr_muted"
+                                android:textSize="12sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

@@ -45,6 +45,7 @@ NAV_SECTIONS = [
     ]),
     ("SYSTEM", [
         ("Alerts & Notifications", ":material/notifications:"),
+        ("NSQ 2027", ":material/groups:"),
         ("Settings", ":material/settings:"),
         ("Account", ":material/account_circle:"),
     ]),
@@ -879,6 +880,47 @@ details.pr-ep-exp > summary:hover { background: var(--pr-surface-2); }
 }
 .pr-link-btn-pri:hover { background: var(--pr-btn-pri-hover); border-color: var(--pr-btn-pri-hover); }
 .pr-link-block { display: block; width: 100%; text-align: center; margin-bottom: .4rem; }
+
+/* ---- NSQ 2027 Team Showcase Cards ---- */
+.pr-nsq-hero {
+  background: #172B45;
+  border: 1px solid rgba(233, 185, 71, .35);
+  border-radius: 16px;
+  padding: 1.65rem 1.85rem;
+  box-shadow: var(--pr-shadow);
+  margin-bottom: 1.2rem;
+}
+.pr-nsq-eyebrow {
+  font-size: .72rem; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: #E9B947;
+}
+.pr-nsq-title {
+  font-size: 1.75rem; font-weight: 800; color: #FFFFFF;
+  letter-spacing: -.02em; margin: .3rem 0 .4rem;
+}
+.pr-nsq-sub { font-size: .92rem; color: #CBD5E1; line-height: 1.5; max-width: 780px; }
+.pr-nsq-school { font-size: .82rem; font-weight: 700; color: #E9B947; margin-top: .75rem; }
+.pr-team-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem; margin-top: .6rem;
+}
+.pr-team-card {
+  background: var(--pr-surface);
+  border: 1px solid var(--pr-line);
+  border-radius: 16px;
+  padding: 1.5rem 1.25rem;
+  box-shadow: var(--pr-shadow);
+  text-align: center;
+}
+.pr-team-photo {
+  width: 112px; height: 112px; border-radius: 50%;
+  object-fit: cover; object-position: top center;
+  border: 3px solid #E9B947;
+  background: #FFFFFF;
+  margin-bottom: .85rem;
+}
+.pr-team-name { font-size: 1.05rem; font-weight: 800; color: var(--pr-ink-hi); }
+.pr-team-role { font-size: .8rem; font-weight: 600; color: var(--pr-muted); margin-top: .2rem; }
 """
 
 _PAW_SVG = (

@@ -318,6 +318,36 @@ elif active_tab == "Alerts & Notifications":
             unsafe_allow_html=True,
         )
 
+elif active_tab == "NSQ 2027":
+    st.markdown(
+        '<div class="pr-nsq-hero">'
+        '<div class="pr-nsq-eyebrow">National Science Quest 2027 · Baguio</div>'
+        '<div class="pr-nsq-title">PURRCEPTION</div>'
+        '<div class="pr-nsq-sub">ESP32-Based Edge-AI IMU and Sound Bio-Logging for Leopard Cat '
+        '(<em>Prionailurus javanensis</em>) Release-Readiness</div>'
+        '<div class="pr-nsq-school">Columban College, Inc. · Robotics and Intelligent Machines Category</div>'
+        '</div>'
+        '<div class="pr-kicker" style="margin:.4rem 0 .25rem;">Research Proponents</div>'
+        '<div class="pr-team-grid">'
+        '<div class="pr-team-card">'
+        '<img class="pr-team-photo" src="app/static/team/lemuel.png" alt="Lemuel Mora" />'
+        '<div class="pr-team-name">Lemuel Mora</div>'
+        '<div class="pr-team-role">Researcher · Proponent</div>'
+        '</div>'
+        '<div class="pr-team-card">'
+        '<img class="pr-team-photo" src="app/static/team/jumarc.jpg" alt="Jumarc Aeron Raguine" />'
+        '<div class="pr-team-name">Jumarc Aeron Raguine</div>'
+        '<div class="pr-team-role">Researcher · Proponent</div>'
+        '</div>'
+        '<div class="pr-team-card">'
+        '<img class="pr-team-photo" src="app/static/team/alliyah.png" alt="Alliyah Reighne Garcia" />'
+        '<div class="pr-team-name">Alliyah Reighne Garcia</div>'
+        '<div class="pr-team-role">Researcher · Proponent</div>'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
 elif active_tab == "Settings":
     st.markdown(
         '<div class="pr-sec-header">'
