@@ -274,7 +274,7 @@ void ble_fetch_allow(void)
 /* read the dev view's capture-range settings (devices/{token}/config) */
 void ble_fetch_config(void)
 {
-    static char resp[256];
+    static char resp[512];
     if (dev_read("/config", resp, sizeof resp) != 200) return;   /* keep defaults on error */
     cJSON *j = cJSON_Parse(resp);
     if (cJSON_IsObject(j)) {
@@ -283,14 +283,18 @@ void ble_fetch_config(void)
         cJSON *cap = cJSON_GetObjectItem(j, "capture");
         cJSON *force = cJSON_GetObjectItem(j, "captureForce");
         cJSON *mode = cJSON_GetObjectItem(j, "mode");
+        cJSON *bu = cJSON_GetObjectItem(j, "backendUrl");
         if (cJSON_IsNumber(t)) g_rssi_threshold = t->valueint;
         if (cJSON_IsNumber(d)) g_dwell_ms = d->valueint;
         g_capture_on = cJSON_IsTrue(cap);
         g_force_capture = cJSON_IsTrue(force);
         g_production = cJSON_IsString(mode) && strcmp(mode->valuestring, "production") == 0;
-        ESP_LOGI(TAG, "config: threshold=%d dwell=%d capture=%d force=%d mode=%s",
+        if (cJSON_IsString(bu) && strncmp(bu->valuestring, "http", 4) == 0) {
+            setstr(g_backend, sizeof g_backend, bu->valuestring);
+        }
+        ESP_LOGI(TAG, "config: threshold=%d dwell=%d capture=%d force=%d mode=%s backend=%s",
                  g_rssi_threshold, g_dwell_ms, g_capture_on, g_force_capture,
-                 g_production ? "production" : "training");
+                 g_production ? "production" : "training", g_backend);
     }
     cJSON_Delete(j);
 }
@@ -929,8 +933,8 @@ static void do_upload(clipbuf_t *b)
 
     /* WAV first. The function validates g_token, stores the bytes and returns the storage path. */
     static char url[320], reply[256], wav_path[160];
-    snprintf(url, sizeof url, "%s?collar=%s&ts=%lld&ext=wav",
-             UPLOAD_CLIP_URL, g_cap_id, (long long)ts);
+    snprintf(url, sizeof url, "%s/upload_clip?collar=%s&ts=%lld&ext=wav",
+             g_backend, g_cap_id, (long long)ts);
     int status = http_post_bin(url, b->wav, WAV_HDR + b->pcm_len, "audio/wav", g_token, reply, sizeof reply);
     bool have_wav = (status == 200) && parse_upload_path(reply, wav_path, sizeof wav_path);
     ESP_LOGI(TAG, "upload %s status=%d (%u B) path=%s",
@@ -940,8 +944,8 @@ static void do_upload(clipbuf_t *b)
     char imu_path[160];
     bool have_imu = false;
     if (b->imu_len > 0) {
-        snprintf(url, sizeof url, "%s?collar=%s&ts=%lld&ext=imu",
-                 UPLOAD_CLIP_URL, g_cap_id, (long long)ts);
+        snprintf(url, sizeof url, "%s/upload_clip?collar=%s&ts=%lld&ext=imu",
+                 g_backend, g_cap_id, (long long)ts);
         int imu_status = http_post_bin(url, b->imu, b->imu_len, "application/octet-stream", g_token, reply, sizeof reply);
         have_imu = (imu_status == 200) && parse_upload_path(reply, imu_path, sizeof imu_path);
         ESP_LOGI(TAG, "imu upload status=%d (%u B) path=%s",

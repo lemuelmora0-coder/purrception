@@ -1225,6 +1225,19 @@
       attach(user.uid);
       document.getElementById("delAll").onclick = deleteAllClips;
       show("dev");
+      // Auto-sync this computer's local_backend.py LAN IP to all stations so training works
+      // on any teammate's laptop without reflashing the ESP32-S3!
+      fetch("http://localhost:8080/info").then(r => r.ok ? r.json() : null).then(async (info) => {
+        if (!info || !info.url) return;
+        const devs = (await firebase.database().ref("users/" + user.uid + "/devices").once("value")).val() || {};
+        const updates = {};
+        Object.keys(devs).forEach(k => {
+          if (devs[k] && devs[k].type === "station") {
+            updates["users/" + user.uid + "/devices/" + k + "/config/backendUrl"] = info.url;
+          }
+        });
+        if (Object.keys(updates).length) await firebase.database().ref().update(updates);
+      }).catch(() => {});
     });
 
     // In demo mode, skip the auth gate entirely and load the showcase data on page load.

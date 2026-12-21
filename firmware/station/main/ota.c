@@ -120,8 +120,8 @@ bool ota_push_due(void)
 static int download_model(int slot, uint8_t *buf, int cap)
 {
     char url[384];
-    snprintf(url, sizeof url, "%s/models%%2F%s%%2F%s?alt=media",
-             STORAGE_HOST, g_owner, SLOT_FILE[slot]);
+    snprintf(url, sizeof url, "%s/o/models%%2F%s%%2F%s?alt=media",
+             g_backend, g_owner, SLOT_FILE[slot]);
 
     esp_http_client_config_t cfg = {
         .url = url, .method = HTTP_METHOD_GET, .crt_bundle_attach = esp_crt_bundle_attach,

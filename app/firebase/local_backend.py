@@ -196,6 +196,17 @@ class LocalBackendHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/info":
+            import socket
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                s.connect(("8.8.8.8", 80))
+                ip = s.getsockname()[0]
+            except Exception:
+                ip = "127.0.0.1"
+            finally:
+                s.close()
+            return self._send_json(200, {"ip": ip, "url": f"http://{ip}:{_PORT}"})
         if parsed.path.startswith("/o/"):
             rel = urllib.parse.unquote(parsed.path[3:])
             target = (_STORAGE_ROOT / rel).resolve()

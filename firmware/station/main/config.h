@@ -23,6 +23,7 @@
 /* Provisioned identity (defined in config.c). */
 extern char   g_ssid[64], g_pass[64], g_owner[64], g_token[96], g_name[64];
 extern char   g_device_id[16];     /* MAC hex , just for the picker handshake */
+extern char   g_backend[128];      /* dynamic local_backend.py base URL (auto-synced via RTDB) */
 extern double g_lat, g_lon;
 
 /* shared helpers */

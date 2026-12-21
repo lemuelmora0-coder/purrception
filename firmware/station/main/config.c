@@ -21,6 +21,7 @@ static const char *TAG = "meowtion-cfg";
 /* Provisioned identity. Declared extern in config.h; defined here as the single owner. */
 char   g_ssid[64], g_pass[64], g_owner[64], g_token[96], g_name[64] = "Station";
 char   g_device_id[16];                  /* MAC hex , just for the picker handshake */
+char   g_backend[128] = "http://192.168.1.29:8080";
 double g_lat = DEFAULT_LAT, g_lon = DEFAULT_LON;
 
 /* ---------------- shared helpers ---------------- */
