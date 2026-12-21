@@ -40,8 +40,16 @@
 
     async function doGoogle() {
       isDemo = false;
-      try { await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
-      catch (e) { msg("login-msg", friendly(e), "err"); }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await firebase.auth().signInWithPopup(provider);
+      } catch (e) {
+        if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment" || /popup/i.test(e.message || ""))) {
+          await firebase.auth().signInWithRedirect(provider);
+          return;
+        }
+        msg("login-msg", friendly(e), "err");
+      }
     }
 
     // View the demo: no login. Reads the public demo account's data (rules allow it) and shows
