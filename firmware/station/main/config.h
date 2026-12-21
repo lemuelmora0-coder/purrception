@@ -34,8 +34,9 @@ int64_t now_ms(void);
 uint32_t nvs_get_model_ver(void);
 void     nvs_set_model_ver(uint32_t ver);
 
-/* NVS persistence + USB-serial provisioning */
+/* NVS persistence + USB-serial / BLE wireless provisioning */
 bool nvs_load(void);
+bool nvs_update_wifi(const char *ssid, const char *pass, const char *name);
 int  serial_read_line(char *buf, int cap, int timeout_ms);
 bool try_provision(const char *line);
 void provision_mode(void);

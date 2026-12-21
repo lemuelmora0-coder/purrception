@@ -34,6 +34,9 @@
 #include "host/util/util.h"
 #include "host/ble_store.h"
 #include "os/os_mbuf.h"
+#include "services/gap/ble_svc_gap.h"
+#include "services/gatt/ble_svc_gatt.h"
+#include "esp_system.h"
 
 /* Provided by NimBLE's ble_store_config component (compiled in); holds the pairing keys. */
 void ble_store_config_init(void);
@@ -125,6 +128,95 @@ static seen_t g_seen[MAX_SEEN];
 
 static void start_scan(void);
 static void start_capture(void);
+static void start_prov_adv(void);
+static volatile bool g_prov_reboot = false;
+
+/* ---- Wireless BLE Provisioning GATT Service (for Purrception Android App) ----
+ * Service UUID: 4d656f77-0b01-4175-6469-6f0000000001
+ * Write Char:   4d656f77-0b02-4175-6469-6f0000000001
+ * Accepts JSON: {"ssid":"...","pass":"...","name":"..."} (or full owner/token payload). */
+static const ble_uuid128_t prov_svc_uuid = BLE_UUID128_INIT(
+    0x01,0x00,0x00,0x00,0x00,0x6f,0x69,0x64,0x75,0x41,0x01,0x0b,0x77,0x6f,0x65,0x4d);
+static const ble_uuid128_t prov_chr_uuid = BLE_UUID128_INIT(
+    0x01,0x00,0x00,0x00,0x00,0x6f,0x69,0x64,0x75,0x41,0x02,0x0b,0x77,0x6f,0x65,0x4d);
+
+static int prov_write_cb(uint16_t conn_handle, uint16_t attr_handle,
+                         struct ble_gatt_access_ctxt *ctxt, void *arg)
+{
+    (void)conn_handle; (void)attr_handle; (void)arg;
+    if (ctxt->op != BLE_GATT_ACCESS_OP_WRITE_CHR) return 0;
+    char buf[256];
+    uint16_t len = OS_MBUF_PKTLEN(ctxt->om);
+    if (len == 0 || len >= sizeof(buf)) return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+    if (ble_hs_mbuf_to_flat(ctxt->om, buf, len, NULL) != 0) return BLE_ATT_ERR_UNLIKELY;
+    buf[len] = 0;
+
+    cJSON *j = cJSON_Parse(buf);
+    if (!j) return BLE_ATT_ERR_UNLIKELY;
+    const cJSON *ssid  = cJSON_GetObjectItem(j, "ssid");
+    const cJSON *pass  = cJSON_GetObjectItem(j, "pass");
+    const cJSON *name  = cJSON_GetObjectItem(j, "name");
+    const cJSON *owner = cJSON_GetObjectItem(j, "owner");
+    const cJSON *token = cJSON_GetObjectItem(j, "token");
+
+    bool ok = false;
+    if (cJSON_IsString(owner) && cJSON_IsString(token)) {
+        ok = try_provision(buf);
+    } else if (cJSON_IsString(ssid) && cJSON_IsString(pass)) {
+        ok = nvs_update_wifi(ssid->valuestring, pass->valuestring,
+                             cJSON_IsString(name) ? name->valuestring : NULL);
+    }
+    cJSON_Delete(j);
+    if (ok) {
+        ESP_LOGI(TAG, "BLE provisioning succeeded — scheduling reboot");
+        g_prov_reboot = true;
+        return 0;
+    }
+    return BLE_ATT_ERR_UNLIKELY;
+}
+
+static const struct ble_gatt_svc_def prov_gatt_svcs[] = {
+    {
+        .type = BLE_GATT_SVC_TYPE_PRIMARY,
+        .uuid = &prov_svc_uuid.u,
+        .characteristics = (struct ble_gatt_chr_def[]) {
+            {
+                .uuid = &prov_chr_uuid.u,
+                .access_cb = prov_write_cb,
+                .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP,
+            },
+            { 0 }
+        },
+    },
+    { 0 }
+};
+
+static int prov_gap_cb(struct ble_gap_event *event, void *arg)
+{
+    (void)arg;
+    if (event->type == BLE_GAP_EVENT_DISCONNECT) {
+        start_prov_adv();
+    }
+    return 0;
+}
+
+static void start_prov_adv(void)
+{
+    struct ble_hs_adv_fields fields = { 0 };
+    const char *dev_name = "Purrception-Station";
+    fields.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
+    fields.name = (uint8_t *)dev_name;
+    fields.name_len = (uint8_t)strlen(dev_name);
+    fields.name_is_complete = 1;
+    ble_gap_adv_set_fields(&fields);
+
+    struct ble_gap_adv_params adv_params = { 0 };
+    adv_params.conn_mode = BLE_GAP_CONN_MODE_UND;
+    adv_params.disc_mode = BLE_GAP_DISC_MODE_GEN;
+    adv_params.itvl_min = 320;   /* 200 ms */
+    adv_params.itvl_max = 480;   /* 300 ms */
+    ble_gap_adv_start(g_own_addr_type, NULL, BLE_HS_FOREVER, &adv_params, prov_gap_cb, NULL);
+}
 
 /* The dashboard registers a collar by writing devices/{token}/allowedCollars/{id}=true. The
  * station reads that list (over HTTPS, authorised by its own token) and relays ONLY collars on
@@ -310,7 +402,8 @@ static void ble_on_sync(void)
 {
     if (ble_hs_id_infer_auto(0, &g_own_addr_type) != 0) { ESP_LOGE(TAG, "no BLE addr"); return; }
     start_scan();
-    ESP_LOGI(TAG, "BLE scanning for collars (company 0x%04X)", COLLAR_COMPANY_ID);
+    start_prov_adv();
+    ESP_LOGI(TAG, "BLE scanning for collars (0x%04X) + advertising Purrception-Station", COLLAR_COMPANY_ID);
 }
 
 static void ble_host_task(void *arg)
@@ -902,6 +995,12 @@ void ble_start(void)
     ble_hs_cfg.sm_sc             = 1;               /* LE Secure Connections (ECDH P-256) */
     ble_hs_cfg.sm_io_cap         = BLE_HS_IO_NO_INPUT_OUTPUT;
     ble_store_config_init();                        /* key store present for the SM, even without bonding */
+    ble_svc_gap_init();
+    ble_svc_gatt_init();
+    ble_svc_gap_device_name_set("Purrception-Station");
+    if (ble_gatts_count_cfg(prov_gatt_svcs) == 0) {
+        ble_gatts_add_svcs(prov_gatt_svcs);
+    }
     nimble_port_freertos_init(ble_host_task);
 }
 
@@ -941,6 +1040,11 @@ static void update_capture_gate(void)
  * connect/stall timeouts, and drain any completed clip buffers by uploading them. */
 void ble_service(void)
 {
+    if (g_prov_reboot) {
+        ESP_LOGI(TAG, "Applying new BLE-provisioned Wi-Fi settings (rebooting)...");
+        vTaskDelay(pdMS_TO_TICKS(800));
+        esp_restart();
+    }
     update_capture_gate();   /* keep g_inrange/g_heard fresh from the live near-collar signal */
 
     /* Capture when the normal toggle is on AND a registered collar is in range , OR, independently,

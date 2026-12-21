@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Purrception" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/pr_navy</item>
+        <item name="colorOnPrimary">@color/pr_white</item>
+        <item name="colorSecondary">@color/pr_marigold</item>
+        <item name="colorOnSecondary">@color/pr_navy</item>
+        <item name="android:statusBarColor">@color/pr_navy</item>
+        <item name="android:navigationBarColor">@color/pr_navy</item>
+        <item name="android:windowBackground">@color/pr_ivory</item>
+    </style>
+</resources>

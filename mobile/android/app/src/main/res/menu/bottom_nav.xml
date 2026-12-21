@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dashboard"
+        android:icon="@drawable/ic_nav_dashboard"
+        android:title="Monitor" />
+    <item
+        android:id="@+id/nav_ble"
+        android:icon="@drawable/ic_nav_ble"
+        android:title="Station BLE" />
+    <item
+        android:id="@+id/nav_about"
+        android:icon="@drawable/ic_nav_about"
+        android:title="NSQ 2027" />
+</menu>

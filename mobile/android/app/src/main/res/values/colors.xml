@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pr_navy">#172B45</color>
+    <color name="pr_navy_dark">#0B1420</color>
+    <color name="pr_steel">#254B70</color>
+    <color name="pr_marigold">#E9B947</color>
+    <color name="pr_ivory">#F5F2E9</color>
+    <color name="pr_white">#FFFFFF</color>
+    <color name="pr_muted">#667586</color>
+    <color name="pr_border">#DCDDD5</color>
+    <color name="pr_ok">#15803D</color>
+    <color name="pr_danger">#B83232</color>
+</resources>

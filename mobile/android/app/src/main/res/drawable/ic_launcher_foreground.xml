@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Midnight Navy + Marigold Paw matching Purrception brand logo -->
+    <path
+        android:fillColor="#E9B947"
+        android:pathData="M54,58m-15,0a15,11 0,1 1,30 0a15,11 0,1 1,-30 0" />
+    <path
+        android:fillColor="#E9B947"
+        android:pathData="M45,62m-8,0a8,7 0,1 1,16 0a8,7 0,1 1,-16 0" />
+    <path
+        android:fillColor="#E9B947"
+        android:pathData="M63,62m-8,0a8,7 0,1 1,16 0a8,7 0,1 1,-16 0" />
+    <path
+        android:fillColor="#E9B947"
+        android:pathData="M34,47m-5.5,0a5.5,7.5 0,1 1,11 0a5.5,7.5 0,1 1,-11 0" />
+    <path
+        android:fillColor="#E9B947"
+        android:pathData="M46,36m-5.8,0a5.8,8 0,1 1,11.6 0a5.8,8 0,1 1,-11.6 0" />
+    <path
+        android:fillColor="#E9B947"
+        android:pathData="M62,36m-5.8,0a5.8,8 0,1 1,11.6 0a5.8,8 0,1 1,-11.6 0" />
+    <path
+        android:fillColor="#E9B947"
+        android:pathData="M74,47m-5.5,0a5.5,7.5 0,1 1,11 0a5.5,7.5 0,1 1,-11 0" />
+</vector>

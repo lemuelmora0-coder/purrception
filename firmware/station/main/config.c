@@ -63,6 +63,27 @@ static void nvs_save(const char *ssid, const char *pass, const char *owner,
     setstr(g_name, sizeof g_name, name);    g_lat = lat; g_lon = lon;
 }
 
+/* Wireless BLE Wi-Fi update: updates SSID/password (and optional station name) in NVS while
+ * preserving the already-provisioned Firebase owner, token, and weather coordinates. */
+bool nvs_update_wifi(const char *ssid, const char *pass, const char *name)
+{
+    if (!ssid || !ssid[0] || !pass) return false;
+    nvs_handle_t h;
+    if (nvs_open("meow", NVS_READWRITE, &h) != ESP_OK) return false;
+    nvs_set_str(h, "ssid", ssid);
+    nvs_set_str(h, "pass", pass);
+    if (name && name[0]) {
+        nvs_set_str(h, "name", name);
+        setstr(g_name, sizeof g_name, name);
+    }
+    nvs_commit(h);
+    nvs_close(h);
+    setstr(g_ssid, sizeof g_ssid, ssid);
+    setstr(g_pass, sizeof g_pass, pass);
+    ESP_LOGI(TAG, "Wi-Fi credentials updated wirelessly for SSID '%s'", g_ssid);
+    return true;
+}
+
 /* Last model version this station pushed to the collar (OTA gate, see ota.c). Lives in the same
  * "meow" namespace as the provisioned creds; absent == never pushed == 0. */
 uint32_t nvs_get_model_ver(void)
