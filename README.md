@@ -1,155 +1,117 @@
+<h1 align="center">PURRCEPTION</h1>
 <p align="center">
-  <img src="docs/hero-banner.png" alt="Meowtion — on-device AI that reads your cat's health from its daily habits" width="820">
+  <strong>ESP32-Based Edge-AI IMU and Sound Bio-Logging for Leopard Cat (<em>Prionailurus javanensis</em>) Release-Readiness</strong>
 </p>
 
 <p align="center">
-  <a href="https://meowtion.streamlit.app"><b>🐾 Live dashboard</b></a>
-  &nbsp;·&nbsp; <a href="#how-it-works">How it works</a>
-  &nbsp;·&nbsp; <a href="#build-your-own">Build your own</a>
-  &nbsp;·&nbsp; <a href="#license">License</a>
+  <a href="https://nsqpurrception.streamlit.app">
+    <img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Open Live Dashboard">
+  </a>
+  <a href="https://github.com/lemuelmora0-coder/purrception/actions/workflows/build-apk.yml">
+    <img src="https://github.com/lemuelmora0-coder/purrception/actions/workflows/build-apk.yml/badge.svg" alt="Build Purrception Android APK">
+  </a>
 </p>
 
 <p align="center">
-  <a href="https://meowtion.streamlit.app"><img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Open in Streamlit"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Jerome-Graves/meowtion/actions/workflows/test.yml"><img src="https://github.com/Jerome-Graves/meowtion/actions/workflows/test.yml/badge.svg" alt="tests"></a>
-  <a href="https://github.com/Jerome-Graves/meowtion/actions/workflows/codeql.yml"><img src="https://github.com/Jerome-Graves/meowtion/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <a href="https://codecov.io/gh/Jerome-Graves/meowtion"><img src="https://codecov.io/gh/Jerome-Graves/meowtion/branch/main/graph/badge.svg" alt="coverage"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license: MIT"></a>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/C-C11-A8B9CC?logo=c&logoColor=black" alt="C">
-  <img src="https://img.shields.io/badge/nRF52840-Zephyr%20%2F%20NCS-00A9CE" alt="nRF52840 / Zephyr">
-  <img src="https://img.shields.io/badge/ESP32--S3-ESP--IDF-E7352C?logo=espressif&logoColor=white" alt="ESP32-S3 / ESP-IDF">
-  <img src="https://img.shields.io/badge/Firebase-RTDB%20%C2%B7%20Functions%20%C2%B7%20Storage-FFCA28?logo=firebase&logoColor=black" alt="Firebase">
-  <a href="https://meowtion.streamlit.app"><img src="https://img.shields.io/badge/Streamlit-live%20demo-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit live demo"></a>
+  <img src="https://img.shields.io/badge/Collar-XIAO%20nRF52840%20Sense%20%C2%B7%20Zephyr-172B45" alt="XIAO nRF52840 Sense">
+  <img src="https://img.shields.io/badge/Station-XIAO%20ESP32--S3%20%C2%B7%20ESP--IDF-254B70" alt="XIAO ESP32-S3">
+  <img src="https://img.shields.io/badge/Edge--AI-TensorFlow%20Lite%20Micro%20(int8)-E9B947" alt="TFLM">
+  <img src="https://img.shields.io/badge/Mobile-Android%20Kotlin%20APK%20%2B%20BLE-172B45" alt="Android APK">
+  <img src="https://img.shields.io/badge/Cloud-Firebase%20RTDB%20%C2%B7%20Streamlit-254B70" alt="Firebase and Streamlit">
 </p>
 
 ---
 
-**A smart cat collar that watches your cat's health through its habits.** On-device AI tracks
-eating, drinking, activity, rest and purring, surfacing the routine changes that can flag illness
-early (cats hide it well). It is trainable to recognise any behaviour, all on a live dashboard.
+## Overview
 
-## The problem
+**Purrception** is an observer-free, non-invasive Edge-AI bio-logging platform developed for the **National Science Quest (NSQ) 2027 — Robotics and Intelligent Machines Category** by **Columban College, Inc.**
 
-Cats are experts at hiding illness, so by the time something looks obviously wrong it is often
-already advanced. The early warning is in their routine: a cat that suddenly drinks more, eats
-less, or stops grooming is telling you something. Meowtion watches those habits continuously, so
-you notice the change rather than the crisis.
+Wild felines — including the threatened **Philippine Leopard Cat (*Prionailurus javanensis*)** — instinctively mask signs of illness, pain, and captivity-induced stress, while direct human observation alters natural behavior. Purrception runs quantized kinematic (6-axis IMU) and acoustic (PDM microphone) neural networks directly on a lightweight wearable collar, relaying compact 8-byte behavioral telemetry through an ESP32-S3 gateway to a real-time web dashboard and companion Android app. Current hardware, model, and behavioral validation is conducted ethically using **domestic cats (*Felis catus*)** as behavioral proxies.
 
-## How it works
+- **Live Web Dashboard:** [nsqpurrception.streamlit.app](https://nsqpurrception.streamlit.app/)
+- **Android Companion App (`Purrception.apk`):** Download the latest build from [GitHub Actions → Build Purrception Android APK](https://github.com/lemuelmora0-coder/purrception/actions/workflows/build-apk.yml)
 
-A battery collar senses on the cat and classifies behaviour on the device itself. It relays the
-result over Bluetooth to a plugged-in base station, which forwards it to the cloud over WiFi. A
-hosted dashboard shows the owner their cat's activity and trends, live.
+---
+
+## System Architecture
 
 ```text
-  Cat
-   │
-   ▼
-  Collar     nRF52840 Sense · Zephyr · on-device AI · battery
-   │  BLE
-   ▼
-  Station    ESP32-S3 · ESP-IDF · Wi-Fi gateway · mains-powered
-   │  Wi-Fi / HTTPS
-   ▼
-  Firebase   Auth · Realtime Database · Cloud Storage · Functions
-   │
-   ▼
-  Dashboard  Streamlit + Firebase web
-   │
-   ▼
-  Owner
+  Feline Subject (Domestic Proxy for Prionailurus javanensis)
+       │
+       ▼
+  Wearable Collar   Seeed XIAO nRF52840 Sense · Zephyr RTOS · 100 mAh LiPo
+                    LSM6DS3TR-C 6-axis IMU + PDM Mic · int8 TFLM Cascade
+                    3-window smoother · Activity Gate · USB Charging auto-pause
+       │  BLE (8-byte telemetry / BLE 2M clip stream / BLE OTA)
+       ▼
+  Base Station      Seeed XIAO ESP32-S3 · ESP-IDF · USB-powered Gateway
+                    Relays telemetry & episodes · Open-Meteo ambient weather
+                    Wireless BLE Wi-Fi provisioning (Purrception-Station)
+       │  Wi-Fi / HTTPS
+       ▼
+  Firebase RTDB     Real-time telemetry, episode history & per-device tokens
+       │
+       ├──► Web Dashboard   Streamlit (Light/Dark themes, RRI, Analytics, PDF/CSV Reports)
+       └──► Android App     Native Kotlin APK (Live Monitor + Wireless BLE Station Setup)
 ```
 
-The collar is Bluetooth-only, so the always-on station is its gateway to the cloud. It is
-multi-user: each owner registers their own cats and stations and sees only their own data.
+---
 
-### On-device AI
+## Key Features
 
-The collar runs a confidence-gated cascade: a motion (IMU) model always runs, and when it is
-unsure a short audio model confirms (eating and drinking look alike by motion, but not by sound).
-Both are tiny int8 TensorFlow Lite Micro models. Classification happens on the collar, and raw
-audio is processed on-device and discarded, never recorded or transmitted.
+- **Confidence-Gated Edge-AI Cascade:** Runs an int8 quantized IMU model continuously when active and triggers the audio confirmation model only when IMU confidence is uncertain — preserving battery and privacy (raw audio is never stored or streamed during production monitoring).
+- **3-Window Majority-Vote Smoother & Millisecond Latency Logging:** Eliminates single-window classification jitter on-device and instruments real `imu` / `aud` inference times.
+- **Automatic USB Charging Detection (`0xFD`) & 100 mA Fast-Charge:** Detects USB `VBUS` on the nRF52840 to pause behavioral logging during charging (preventing false `Resting` episodes without interrupting other collars on the same base station).
+- **Leopard Cat Release-Readiness Index (RRI, 0–100):** Observational proof-of-concept composite score combining:
+  - **35% Crepuscular Alignment** — Dawn (05:00–08:00) and dusk (17:00–20:00) active-minute concentration.
+  - **30% Behavioral Diversity** — Normalized Shannon entropy across detected behaviors.
+  - **35% Routine Stability** — Rolling z-score consistency against the subject's individual baseline.
+- **Native Android App (`Purrception.apk`) with Wireless BLE Provisioning:** View live monitoring on Android and reconfigure the ESP32-S3 station's 2.4 GHz Wi-Fi wirelessly over Bluetooth LE (no USB cable required).
+- **Zero-Cost Local Training Pipeline (`local_backend.py`):** Clip-level stratified splitting, balanced class weights, 3D IMU & audio augmentation, EarlyStopping, and automatic LAN IP syncing (`config/backendUrl`) so models can be trained on any teammate's laptop and pushed over BLE OTA.
 
-### Teach it any behaviour
+---
 
-The pipeline is not hard-coded to a fixed set of actions. You define the behaviours to recognise
-in the dashboard (eat, drink, purr, scratch, litter-tray, and so on), label the captured clips,
-and the model trains on whatever set you choose. Meowtion is a platform for recognising any pet
-behaviour, not a fixed-function gadget.
+## Repository Structure
 
-## Repository
-
+```text
+purrception/
+├── firmware/
+│   ├── collar/          XIAO nRF52840 Sense firmware (Zephyr / TFLM / BLE / OTA)
+│   ├── station/         XIAO ESP32-S3 gateway firmware (ESP-IDF / NimBLE / BLE Provisioning)
+│   ├── common/          Shared BLE wire & OTA protocol headers
+│   └── test/            C unit tests for activity gate, audio codec & classifier smoother
+├── app/
+│   ├── dashboard/       Streamlit web dashboard + Firebase static front-end (account / dev)
+│   └── firebase/        RTDB security rules, training pipeline & local_backend.py
+├── mobile/
+│   └── android/         Native Kotlin Android app (Purrception.apk + Station BLE setup)
+├── hardware/            3D-printable PETG shells, TPU skin & assembly photos
+└── .github/workflows/   Automated tests & Android APK cloud builds
 ```
-meowtion/
-├── hardware/     the physical build: parts, 3D-print files, assembly   (hardware/README.md)
-├── firmware/     on-device code: collar (nRF52840), station (ESP32-S3)
-├── app/          the web app
-│   ├── dashboard/  Streamlit + static front end                        (app/dashboard/README.md)
-│   └── firebase/   Auth, database, storage, functions, rules           (app/firebase/README.md)
-└── docs/         system documentation, incl. the full technical reference (docs/technical/)
+
+---
+
+## Running Local Training (`local_backend.py`) on Any Laptop
+
+Live monitoring works 24/7 on [nsqpurrception.streamlit.app](https://nsqpurrception.streamlit.app/) with no local setup. To record new labeled clips and retrain models locally:
+
+```powershell
+# 1. Install Python 3.11, then install dependencies:
+pip install tensorflow scikit-learn numpy requests
+
+# 2. Start the local clip & training server (on the same 2.4 GHz Wi-Fi as the station):
+python app\firebase\local_backend.py
 ```
 
-**Full technical reference** (hardware, firmware, on-device AI, training, cloud, protocols,
-security): [`docs/technical/`](docs/technical/) — read the prebuilt
-[PDF](docs/technical/meowtion-technical.pdf) or build it from the LaTeX sources.
+Open `+ Record & Train` on the dashboard from that laptop — it automatically syncs your laptop's LAN IP to the ESP32-S3 station via Firebase.
 
-## Build your own
+---
 
-The hardware is open. Print the enclosure, solder the boards, flash both chips, and point them at
-your own Firebase project.
+## Research Proponents
 
-1. **Hardware** (parts, prints, assembly): [`hardware/README.md`](hardware/README.md)
-2. **Backend** (create the Firebase project and deploy): [`app/firebase/README.md`](app/firebase/README.md)
-3. **Dashboard** (run or host the web app): [`app/dashboard/README.md`](app/dashboard/README.md)
-4. **Firmware** (flash the collar and station): [`firmware/collar/README.md`](firmware/collar/README.md), [`firmware/station/README.md`](firmware/station/README.md)
+**Columban College, Inc. — Basic Education Department (Asinan, Olongapo City)**
+*Official Entry · National Science Quest 2027 · Robotics and Intelligent Machines*
 
-## Tech stack
-
-- **Collar:** Seeed XIAO nRF52840 Sense, Zephyr / nRF Connect SDK, TensorFlow Lite Micro
-- **Station:** Seeed XIAO ESP32-S3, ESP-IDF, NimBLE + WiFi
-- **Cloud:** Firebase (Auth, Realtime Database, Cloud Storage, Python Cloud Functions)
-- **Dashboard:** Streamlit (Python) + Firebase web SDK (JavaScript)
-- **Training:** TensorFlow, run server-side in a Cloud Function
-
-## Privacy and security
-
-Data is private per owner: the database and storage rules scope every read and write to the owning
-account. Devices carry only a scoped, revocable token, never the owner's password. The microphone
-is used only for on-device classification, so raw audio is never stored or transmitted. The
-collar-to-station Bluetooth link is encrypted (LE Secure Connections), so a nearby device cannot
-eavesdrop on it or push a model to the collar. The web API key is a public client identifier (safe to
-ship); no service-account key is in the repo. See
-[`app/firebase/README.md`](app/firebase/README.md) for the full model.
-
-## Roadmap
-
-Meowtion runs end to end today. What's next, roughly in priority order:
-
-- **From activity to health insight** — adaptive per-cat baselines, multi-day trend anomaly detection,
-  and a concise vet-shareable summary when a habit drifts. This is the core goal: notice the change
-  early, and it needs no new hardware.
-- **Richer, per-cat recognition** — more behaviours (scratching, litter-tray, grooming, play) and a
-  short per-cat fine-tune, both straight out of the label-agnostic pipeline.
-- **Longer battery life** — hardware wake-on-motion (an IMU interrupt waking the SoC from deep sleep)
-  and tuning the activity gate and audio duty cycle against the measured power budget.
-- **Multiple cats, shared stations** — model generalisation across cats, and telling apart two cats
-  that share a bowl or station.
-- **Full firmware over the air** — today only models are delivered wirelessly; extend the same
-  mechanism to complete firmware updates.
-- **Field validation and publication** — a larger, multi-household dataset (ideally with vet-confirmed
-  events) and a write-up of the confidence-gated cascade.
-
-## License
-
-- **Code** (firmware, app, scripts): [MIT](LICENSE).
-- **Hardware** (the designs and 3D-print files in [`hardware/`](hardware/)):
-  [CERN-OHL-S v2](hardware/LICENSE), the strongly-reciprocal open-hardware licence.
-
-Copyright (c) 2026 Jerome Graves and Rose Delcour-Min.
+- **Lemuel Mora**
+- **Jumarc Aeron Raguine**
+- **Alliyah Reighne Garcia**
