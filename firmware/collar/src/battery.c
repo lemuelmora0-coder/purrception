@@ -31,6 +31,12 @@ void battery_init(void)
 {
     if (gpio_is_ready_dt(&vbat_en)) gpio_pin_configure_dt(&vbat_en, GPIO_OUTPUT_INACTIVE);  /* divider off */
     if (adc_is_ready_dt(&vbat_adc)) adc_channel_setup_dt(&vbat_adc);
+    /* XIAO nRF52840 Sense HICHG (P0.13): drive LOW to select 100 mA fast charge (1C for 100 mAh LiPo)
+     * instead of the default 50 mA, cutting full charge time roughly in half (~1 hr). */
+    const struct device *gpio0 = DEVICE_DT_GET(DT_NODELABEL(gpio0));
+    if (device_is_ready(gpio0)) {
+        gpio_pin_configure(gpio0, 13, GPIO_OUTPUT_LOW);
+    }
 }
 
 uint8_t read_battery(void)

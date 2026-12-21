@@ -191,17 +191,20 @@ int main(void)
          * stream): run real on-device classification on a rolling IMU window and emit the version=2
          * packet. Otherwise fall back to the SIMULATED state machine (version=1). During a capture
          * stream we do neither , streaming.c owns the IMU + mic to build training clips. */
-        if (is_usb_charging() && !ble_streaming_enabled()) {
-            /* Collar is plugged into USB for charging: pause IMU classification and report
-             * 0xFD (Charging) so the station shows live charging status without logging
-             * false Resting episodes (other cats on the same station remain unaffected). */
+        bool charging_idle = is_usb_charging() && !ble_streaming_enabled();
+        if (charging_idle) {
+            /* Collar is plugged into USB for charging: pause IMU classification, slow BLE
+             * advertising to minimize draw, and report 0xFD (Charging) so the station shows
+             * live charging status without logging false Resting episodes. */
             production_yield();
+            ble_set_adv_slow(true);
             uint8_t *mfg = ble_mfg_data();
             mfg[2] = 2;
             mfg[3] = COLLAR_STATE_CHARGING;
             mfg[4] = 0;
             mfg[7] = read_battery();
         } else if (production_active()) {
+            ble_set_adv_slow(false);
             production_update_telemetry();
             /* Cascade tier 0: if the cat has been still past the hold-off, drop to low-power rest
              * until motion returns. This is the main battery lever , no 104 Hz sampling, no
@@ -210,6 +213,7 @@ int main(void)
                 enter_low_power_rest();
             }
         } else {
+            ble_set_adv_slow(false);
             production_yield();          /* release our IMU ownership so capture/re-entry is clean */
             update_telemetry_sim();
         }
@@ -225,14 +229,18 @@ int main(void)
         printk("MEOW> collar id=%s\n", ble_id());
         /* Log the values that are actually live this cycle: the simulated globals are only updated in
          * the simulated branch, so logging them in production mode would print frozen numbers. */
-        if (production_active()) {
+        if (charging_idle) {
+            LOG_INF("charging: batt=%u%% (100mA fast-charge, slow BLE beacon)", read_battery());
+            k_sleep(K_SECONDS(10));      /* stay well under station's 30 s stale timeout */
+        } else if (production_active()) {
             LOG_INF("production: peak=%umg stream=%d",
                     production_peak_mg(), ble_streaming_enabled());
+            k_sleep(K_SECONDS(2));
         } else {
             LOG_INF("sim: state=%u steps=%u batt=%u stream=%d",
                     g_state, g_steps, g_battery, ble_streaming_enabled());
+            k_sleep(K_SECONDS(2));
         }
-        k_sleep(K_SECONDS(2));   /* TODO: wake-on-motion deep sleep for battery life */
     }
     return 0;
 }
